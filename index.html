@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Центробежный насос — расчётник</title>
+<meta name="description" content="Расчёт теоретических показателей центробежного насоса по формуле Эйлера и построение планов скоростей. Ядро расчёта — Rust/WebAssembly.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2316181D'/%3E%3Cpath d='M7 25 L25 25 L7 9 Z' fill='none' stroke='%23FBFBFA' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <h1>Центробежный насос <span class="brand-dim">/ расчётник</span></h1>
+      <p class="tagline">Формула Эйлера · поправка Стодолы—Майзеля · планы скоростей · ядро Rust → WebAssembly</p>
+    </div>
+    <div class="actions">
+      <button id="btn-example" type="button" class="btn">Контрольный пример</button>
+      <button id="btn-share" type="button" class="btn btn-primary">Скопировать ссылку</button>
+    </div>
+  </div>
+</header>
+
+<main class="layout">
+
+  <!-- ===== Ввод ===== -->
+  <section class="panel panel-inputs" aria-label="Исходные данные">
+    <h2 class="panel-title">Исходные данные</h2>
+    <form id="inputs-form" autocomplete="off">
+      <div id="inputs-grid" class="inputs-grid"></div>
+    </form>
+    <p class="hint">Все значения пересчитываются мгновенно. Десятичный разделитель — точка или запятая.</p>
+  </section>
+
+  <!-- ===== Результаты ===== -->
+  <section class="panel panel-results" aria-label="Результаты расчёта">
+
+    <div id="wasm-status" class="wasm-status" role="status">Загрузка расчётного ядра (WebAssembly)…</div>
+    <div id="warnings" class="warnings" hidden></div>
+
+    <div class="summary" id="summary">
+      <div class="summary-item"><span class="summary-label">Подача Q<sub>к</sub></span><span class="summary-value" id="sum-q">—</span><span class="summary-unit">м³/ч</span></div>
+      <div class="summary-item"><span class="summary-label">Напор H<sub>т</sub></span><span class="summary-value" id="sum-h">—</span><span class="summary-unit">м</span></div>
+      <div class="summary-item"><span class="summary-label">Мощность N<sub>т</sub></span><span class="summary-value" id="sum-n">—</span><span class="summary-unit">Вт</span></div>
+      <div class="summary-item"><span class="summary-label">Момент M<sub>лт</sub></span><span class="summary-value" id="sum-m">—</span><span class="summary-unit">Н·м</span></div>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Планы скоростей">
+      <button class="tab is-active" id="tab-in"  role="tab" aria-selected="true"  aria-controls="draw-in"  type="button">Треугольник на входе</button>
+      <button class="tab"           id="tab-out" role="tab" aria-selected="false" aria-controls="draw-out" type="button">Треугольник на выходе</button>
+    </div>
+
+    <figure class="drawing" id="draw-in" role="tabpanel" aria-labelledby="tab-in">
+      <svg id="svg-in" viewBox="0 0 640 420" preserveAspectRatio="xMidYMid meet" aria-label="План скоростей на входе"></svg>
+    </figure>
+    <figure class="drawing" id="draw-out" role="tabpanel" aria-labelledby="tab-out" hidden>
+      <svg id="svg-out" viewBox="0 0 640 420" preserveAspectRatio="xMidYMid meet" aria-label="План скоростей на выходе"></svg>
+    </figure>
+
+    <div id="results-tables"></div>
+  </section>
+</main>
+
+<footer class="footer">
+  <p>Теоретический расчёт (без учёта КПД). Методика: формула Эйлера, поправка на вихрь — Стодола—Майзель. Расчёт выполняется локально в браузере.</p>
+</footer>
+
+<script src="./pkg/wasm_b64.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
